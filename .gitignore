@@ -1,0 +1,16 @@
+#ambiente virtual
+venv/
+
+#cache
+__pycache__/
+*.pyc
+
+#banco local
+.db
+
+#arquivos do sistema
+.DS_Store
+Thumbs.db
+
+#variáveis de ambiente
+.env
