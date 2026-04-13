@@ -6,7 +6,7 @@ __pycache__/
 *.pyc
 
 #banco local
-.db
+tasks.db
 
 #arquivos do sistema
 .DS_Store

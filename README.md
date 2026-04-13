@@ -1,23 +1,22 @@
-#Task API - FastAPI
+# FastAPI Task API
 
-API de gerenciamento de tarefas desenvolvida com FastAPI e SQlAlchemy
+API de gerenciamento de tarefas com autenticação JWT.
 
-#Tecnologias
+## 🚀 Tecnologias
+- FastAPI
+- SQLAlchemy
+- SQLite
+- JWT Authentication
 
--FastAPI
--SQLAlchemy
--SQlite
+## 🔐 Funcionalidades
+- Registro e login de usuários
+- Criação de tarefas
+- Listagem de tarefas por usuário
+- Atualização e exclusão segura
+- Paginação
 
-#Funcionalidades
+## ▶️ Como rodar
 
--Criar tarefas
--Listar Tarefas
--Atualizar tarefas
--Buscar por id
--Deletar tarefas
-
-#Como rodar
-
-´´´bash
+```bash
 pip install -r requirements.txt
 uvicorn app.main:app --reload

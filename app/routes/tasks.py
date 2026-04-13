@@ -1,6 +1,8 @@
 from fastapi import HTTPException, APIRouter, Depends
 from app.schemas import Tasks
+from app.routes.auth import get_current_user
 from sqlalchemy.orm import Session
+from app.models import User
 
 from app.models import Task as Task_model
 from app.database import Sessionlocal
@@ -24,11 +26,12 @@ def db_conect():
 
 
 @router.post("/tasks")
-def create_tasks(task: Tasks, db: Session = Depends(db_conect)):
+def create_tasks(task: Tasks, db: Session = Depends(db_conect), user: User = Depends(get_current_user)):
 
     db_task = Task_model(name= task.name,
                          description= task.description,
-                         done= task.done
+                         done= task.done,
+                         owner_id = user.id
                          )
     
     db.add(db_task)
@@ -41,17 +44,17 @@ def create_tasks(task: Tasks, db: Session = Depends(db_conect)):
 
 
 @router.get("/tasks")
-def get_tasks(db: Session = Depends(db_conect)):
+def get_tasks(db: Session = Depends(db_conect), user: User = Depends(get_current_user), limit: int = 10, offset: int = 0):
     
-    return db.query(Task_model).all()
+    return db.query(Task_model).filter(Task_model.owner_id == user.id).offset(offset).limit(limit).all()
 
 
 
 
 @router.get("/tasks/{id_task}")
-def task_by_id(id_task: int, db: Session = Depends(db_conect)):
+def task_by_id(id_task: int, user: User = Depends(get_current_user), db: Session = Depends(db_conect)):
 
-    task = db.query(Task_model).filter(Task_model.id == id_task).first()
+    task = db.query(Task_model).filter(Task_model.id == id_task and Task_model.owner_id == user.id).first()
 
     if not task:
         raise HTTPException(status_code= 404, detail= "Task not found")
@@ -62,9 +65,9 @@ def task_by_id(id_task: int, db: Session = Depends(db_conect)):
 
 
 @router.delete("/tasks/{id_task}")
-def delete_task(id_task: int, db: Session = Depends(db_conect)):
+def delete_task(id_task: int, db: Session = Depends(db_conect), user: User = Depends(get_current_user)):
 
-    task = db.query(Task_model).filter(Task_model.id == id_task).first()
+    task = db.query(Task_model).filter(Task_model.id == id_task and Task_model.owner_id == user.id).first()
 
     if not task:
         raise HTTPException(status_code=404, detail="Task no found")
@@ -78,9 +81,9 @@ def delete_task(id_task: int, db: Session = Depends(db_conect)):
 
 
 @router.put("/tasks/{id_task}")
-def update_task (id_task: int, new_task: Tasks, db: Session = Depends(db_conect)):
+def update_task (id_task: int, new_task: Tasks, db: Session = Depends(db_conect), user: User = Depends(get_current_user)):
 
-    task = db.query(Task_model).filter(Task_model.id == id_task).first()
+    task = db.query(Task_model).filter(Task_model.id == id_task and Task_model.owner_id == user.id).first()
 
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
@@ -94,3 +97,7 @@ def update_task (id_task: int, new_task: Tasks, db: Session = Depends(db_conect)
     
     
     return task
+
+
+
+
